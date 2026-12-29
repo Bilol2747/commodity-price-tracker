@@ -18,7 +18,7 @@ log = logging.getLogger(__name__)
 
 ATTEMPTS = 3
 PAGE_TIMEOUT = 45
-READY_TIMEOUT = 45  # the site may show a "Just a moment..." check before the page
+READY_TIMEOUT = 25  # the site may show a "Just a moment..." check before the page
 READ_JSON = "const e = document.getElementById('__NEXT_DATA__'); return e && e.textContent;"
 
 

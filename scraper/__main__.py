@@ -20,22 +20,28 @@ SITE_DATA = ROOT / "site" / "data"
 def update(data):
     """Fetch every material. One failing must not stop the others."""
     failures = 0
+    for key, info in MATERIALS.items():
+        now = datetime.now(timezone.utc).replace(microsecond=0)
+        try:
+            quote = fetch_one(info["source_url"])
+            store.record_success(data, key, info, quote, now)
+            logging.info("%s: %s %s", key, quote["last"], quote["currency"])
+        except (investing.ScrapeError, WebDriverException) as error:
+            failures += 1
+            store.record_failure(data, key, info, error, now)
+            logging.error("%s: %s", key, error)
+        data["last_run"] = now.isoformat()
+    return failures
+
+
+def fetch_one(source_url):
+    # A new browser per material: in a shared one, the second page never got
+    # past the site's "Just a moment..." check on GitHub's servers.
     browser = investing.open_browser()
     try:
-        for key, info in MATERIALS.items():
-            now = datetime.now(timezone.utc).replace(microsecond=0)
-            try:
-                quote = investing.fetch(browser, info["source_url"])
-                store.record_success(data, key, info, quote, now)
-                logging.info("%s: %s %s", key, quote["last"], quote["currency"])
-            except investing.ScrapeError as error:
-                failures += 1
-                store.record_failure(data, key, info, error, now)
-                logging.error("%s: %s", key, error)
-            data["last_run"] = now.isoformat()
+        return investing.fetch(browser, source_url)
     finally:
         browser.quit()
-    return failures
 
 
 def build(data):
@@ -50,11 +56,7 @@ def main():
     data = store.load(DATABASE)
     failures = 0
     if "--build" not in sys.argv:
-        try:
-            failures = update(data)
-        except WebDriverException:  # Chrome did not start: still build from the last good prices
-            logging.exception("Chrome could not be used")
-            failures = len(MATERIALS)
+        failures = update(data)
         store.save(DATABASE, data)
     build(data)
     return 1 if failures else 0
