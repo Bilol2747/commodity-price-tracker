@@ -2,6 +2,7 @@
 
 const I18N = {
   en: {
+    sections: "Sections", overview: "Overview", daily: "Daily prices", material: "Material",
     title: "Raw material prices", language: "Language", theme: "Switch light or dark theme",
     lastFetch: "Last data fetch:", schedule: "Updated automatically every day. Times are in Tashkent time.",
     download: "Download as Excel", choose: "Choose a material", period: "Period",
@@ -11,8 +12,8 @@ const I18N = {
     d7: "7 days", d30: "30 days", all: "All",
     periodChange: "Change over period", periodHigh: "Highest close", periodLow: "Lowest close", average: "Average close",
     session: (date) => `Trading day ${date}`, priceTime: "Price time", fetched: "Fetched",
-    chartTitle: (unit) => `Closing price, ${unit}`, tableTitle: (name) => `${name}: daily prices`,
-    showAll: (n) => `Show all ${n} days`, showLess: "Show fewer", openSource: "Open the source page",
+    chartTitle: (unit) => `Closing price, ${unit}`,
+    openSource: "Open the source page",
     staleTag: (date) => `Last price: ${date}`,
     stale: (date) => `Investing.com has not published a new price since ${date}. This is the latest one available there.`,
     failed: "The last fetch failed. The previous price is shown.", noPrice: "No price has been fetched yet.",
@@ -24,6 +25,7 @@ const I18N = {
     thousands: ",", decimal: ".",
   },
   ru: {
+    sections: "Разделы", overview: "Главная", daily: "Цены по дням", material: "Материал",
     title: "Цены на сырьё", language: "Язык", theme: "Светлая или тёмная тема",
     lastFetch: "Данные получены:", schedule: "Обновляется автоматически каждый день. Время ташкентское.",
     download: "Скачать в Excel", choose: "Выберите материал", period: "Период",
@@ -33,8 +35,8 @@ const I18N = {
     d7: "7 дней", d30: "30 дней", all: "Все",
     periodChange: "Изменение за период", periodHigh: "Макс. закрытие", periodLow: "Мин. закрытие", average: "Среднее закрытие",
     session: (date) => `Торговый день ${date}`, priceTime: "Время цены", fetched: "Получено",
-    chartTitle: (unit) => `Цена закрытия, ${unit}`, tableTitle: (name) => `${name}: цены по дням`,
-    showAll: (n) => `Показать все дни (${n})`, showLess: "Свернуть", openSource: "Открыть источник",
+    chartTitle: (unit) => `Цена закрытия, ${unit}`,
+    openSource: "Открыть источник",
     staleTag: (date) => `Последняя цена: ${date}`,
     stale: (date) => `Investing.com не публиковал новую цену с ${date}. Показана последняя доступная.`,
     failed: "Последняя загрузка не удалась. Показана прежняя цена.", noPrice: "Цена ещё не получена.",
@@ -46,6 +48,7 @@ const I18N = {
     thousands: "\u00a0", decimal: ",",
   },
   uz: {
+    sections: "Bo‘limlar", overview: "Asosiy", daily: "Kunlik narxlar", material: "Material",
     title: "Xomashyo narxlari", language: "Til", theme: "Yorug‘ yoki qorong‘i mavzu",
     lastFetch: "Ma’lumot olingan vaqt:", schedule: "Har kuni avtomatik yangilanadi. Vaqt Toshkent bo‘yicha.",
     download: "Excel faylini yuklab olish", choose: "Materialni tanlang", period: "Davr",
@@ -55,8 +58,8 @@ const I18N = {
     d7: "7 kun", d30: "30 kun", all: "Hammasi",
     periodChange: "Davrdagi o‘zgarish", periodHigh: "Eng yuqori yopilish", periodLow: "Eng past yopilish", average: "O‘rtacha yopilish",
     session: (date) => `Savdo kuni: ${date}`, priceTime: "Narx vaqti", fetched: "Olingan vaqti",
-    chartTitle: (unit) => `Yopilish narxi, ${unit}`, tableTitle: (name) => `${name}: kunlik narxlar`,
-    showAll: (n) => `Hamma kunlarni ko‘rsatish (${n})`, showLess: "Yig‘ish", openSource: "Manbani ochish",
+    chartTitle: (unit) => `Yopilish narxi, ${unit}`,
+    openSource: "Manbani ochish",
     staleTag: (date) => `Oxirgi narx: ${date}`,
     stale: (date) => `Investing.com’dagi oxirgi narx sanasi: ${date}. Shundan beri yangi narx chiqmagan.`,
     failed: "Oxirgi yuklash muvaffaqiyatsiz bo‘ldi. Avvalgi narx ko‘rsatilgan.", noPrice: "Narx hali olinmagan.",

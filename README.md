@@ -14,7 +14,8 @@ Test task prepared for AKFA. This is not an official AKFA website; the logo belo
 
 - Shows the current price, daily change, and both the time of the price and the time it was fetched.
 - **Download as Excel**: summary, daily prices per material with a chart, and a log of every fetch.
-- Click a material to see its price chart, daily table, and the change, high, low and average for the chosen period.
+- **Overview**: click a material to see its chart and the change, high, low and average for the chosen period.
+- **Daily prices**: the full table for each material.
 - Uzbek, Russian and English, for both the page and the Excel file. Light and dark themes, works on phones.
 
 ## How it works

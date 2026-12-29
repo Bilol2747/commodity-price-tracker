@@ -21,6 +21,10 @@
       <span class="logo" role="img" aria-label="AKFA"></span>
       <h1 data-t="title"></h1>
     </div>
+    <nav class="tabs" id="tabs" data-t-label="sections">
+      <a href="#overview" data-t="overview"></a>
+      <a href="#daily" data-t="daily"></a>
+    </nav>
     <div class="controls">
       <div class="segmented" id="languages" role="group" data-t-label="language">
         <button type="button" data-value="uz" lang="uz" title="O‘zbekcha">UZ</button>
@@ -48,9 +52,10 @@
 
   <p class="notice critical" id="load-error" role="alert" hidden></p>
 
+  <div id="overview-view" hidden>
   <section class="cards" id="cards" role="group" data-t-label="choose"></section>
 
-  <section class="detail" id="detail" aria-live="polite" hidden>
+  <section class="detail" id="detail">
     <div class="detail-head">
       <div>
         <h2 id="detail-title"></h2>
@@ -59,16 +64,27 @@
       <div class="segmented" id="ranges" role="group" data-t-label="period"></div>
     </div>
     <div id="notices"></div>
-    <dl class="summary" id="summary"></dl>
-    <div id="chart"></div>
-    <div class="today">
-      <h3 id="today-title"></h3>
-      <dl id="today"></dl>
+    <div class="detail-body">
+      <div id="chart"></div>
+      <div class="side">
+        <dl class="facts" id="summary"></dl>
+        <div class="today">
+          <h3 id="today-title"></h3>
+          <dl class="facts" id="today"></dl>
+        </div>
+      </div>
     </div>
   </section>
+  </div>
 
-  <section class="table-section" id="table-section" hidden>
-    <h2 id="table-title"></h2>
+  <section id="daily-view" hidden>
+    <div class="detail-head">
+      <h2 id="table-title"></h2>
+      <div class="filters">
+        <div class="segmented" id="table-materials" role="group" data-t-label="material"></div>
+        <div class="segmented" id="table-ranges" role="group" data-t-label="period"></div>
+      </div>
+    </div>
     <div class="table-scroll" tabindex="0" role="region" aria-labelledby="table-title">
       <table>
         <thead><tr>
@@ -78,7 +94,6 @@
         <tbody id="rows"></tbody>
       </table>
     </div>
-    <button type="button" class="more" id="more" hidden></button>
   </section>
 </main>
 

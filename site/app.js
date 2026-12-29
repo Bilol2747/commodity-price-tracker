@@ -3,14 +3,18 @@
 const DAY = 86400000;
 const STALE_DAYS = 7;
 const RANGES = { d7: 7, d30: 30, all: Infinity };
-const FIRST_ROWS = 10;
+const VIEWS = ["overview", "daily"];
 const $ = (id) => document.getElementById(id);
-const state = { data: null, language: initialLanguage(), material: "aluminium", range: "all", allRows: false };
+const state = { data: null, language: initialLanguage(), material: "aluminium", range: "all", view: currentView() };
 
 function initialLanguage() {
   const candidates = [new URLSearchParams(location.search).get("lang"), recall("language"),
     ...(navigator.languages || []).map((l) => l.slice(0, 2))];
   return candidates.find((l) => l in I18N) || "en";
+}
+function currentView() {
+  const view = location.hash.slice(1);
+  return VIEWS.includes(view) ? view : VIEWS[0];
 }
 function recall(key) { try { return localStorage.getItem(key); } catch { return null; } }
 function remember(key, value) { try { localStorage.setItem(key, value); } catch { /* private mode */ } }
@@ -89,15 +93,23 @@ function render() {
   $("download").href = `data/material-prices-${state.language}.xlsx`;
   press($("languages"), state.language);
   $("load-error").textContent = t.loadError;
+  for (const link of $("tabs").children) {
+    if (link.hash === `#${state.view}`) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
   if (!state.data) return;
 
   const materials = state.data.materials;
   const fetched = Object.values(materials).map((m) => m.fetched_at).filter(Boolean).sort();
   $("last-fetch").textContent = fetched.length ? tashkent(fetched.at(-1)).full : "–";
-  renderCards(materials);
-  options($("ranges"), Object.keys(RANGES), state.range);
-  $("detail").hidden = $("table-section").hidden = false;
-  renderDetail();
+  for (const view of VIEWS) $(`${view}-view`).hidden = view !== state.view;
+  if (state.view === "daily") {
+    renderTable();
+  } else {
+    renderCards(materials);
+    options($("ranges"), Object.keys(RANGES), state.range);
+    renderDetail();
+  }
 }
 
 function renderCards(materials) {
@@ -180,25 +192,25 @@ function renderDetail() {
     facts($("today"), [[t.open, number(m.open)], [t.high, number(m.high)], [t.low, number(m.low)],
       [t.priceTime, tashkent(m.market_time).full], [t.fetched, tashkent(m.fetched_at).full]]);
   }
-  renderTable(rows);
 }
 
-function renderTable(rows) {
+function renderTable() {
   const t = text();
-  $("table-title").textContent = t.tableTitle(t[state.material]);
+  const m = state.data.materials[state.material];
+  options($("table-materials"), Object.keys(state.data.materials), state.material);
+  options($("table-ranges"), Object.keys(RANGES), state.range);
+  const rows = rowsFor(m, RANGES[state.range]);
+  $("table-title").textContent = m.currency ? `${t[state.material]}, ${unit(m)}` : t[state.material];
   const newestFirst = [...rows].reverse();
-  $("rows").replaceChildren(...newestFirst.slice(0, state.allRows ? undefined : FIRST_ROWS).map((row) => el("tr", {},
+  $("rows").replaceChildren(...newestFirst.map((row) => el("tr", {},
     el("th", { scope: "row" }, dayLabel(row.date)), el("td", { className: "strong" }, number(row.close)),
     el("td", {}, delta(row.change)), el("td", {}, number(row.open)), el("td", {}, number(row.high)), el("td", {}, number(row.low)))));
-  $("more").hidden = rows.length <= FIRST_ROWS;
-  $("more").textContent = state.allRows ? t.showLess : t.showAll(rows.length);
-  $("more").setAttribute("aria-expanded", state.allRows);
 }
 
 /* ---------- chart ---------- */
 
 function drawChart(box, rows, m) {
-  const width = Math.max(box.clientWidth, 280), height = width < 560 ? 240 : 320;
+  const width = Math.max(box.clientWidth, 280), height = width < 560 ? 240 : 290;
   const pad = { top: 16, right: 16, bottom: 28, left: 56 };
   const closes = rows.map((r) => r.close), times = rows.map((r) => Date.parse(r.date));
   const ticks = niceTicks(Math.min(...closes), Math.max(...closes));
@@ -289,9 +301,11 @@ function onPick(id, apply) {
   });
 }
 onPick("languages", (value) => { state.language = value; remember("language", value); });
-onPick("cards", (value) => { state.material = value; state.allRows = false; });
+onPick("cards", (value) => { state.material = value; });
+onPick("table-materials", (value) => { state.material = value; });
 onPick("ranges", (value) => { state.range = value; });
-$("more").addEventListener("click", () => { state.allRows = !state.allRows; renderDetail(); });
+onPick("table-ranges", (value) => { state.range = value; });
+addEventListener("hashchange", () => { state.view = currentView(); render(); scrollTo(0, 0); });
 
 $("theme").addEventListener("click", () => {
   const root = document.documentElement;
@@ -303,7 +317,7 @@ $("theme").addEventListener("click", () => {
 let resizeTimer;
 addEventListener("resize", () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => state.data && renderDetail(), 120);
+  resizeTimer = setTimeout(() => state.data && render(), 120);
 });
 
 async function load() {
