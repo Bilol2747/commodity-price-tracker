@@ -75,7 +75,7 @@ def test_excel_has_real_numbers(tmp_path, language):
     excel.build(data, language, tmp_path / "x.xlsx")
     book = load_workbook(tmp_path / "x.xlsx")
     assert len(book.sheetnames) == 4
-    assert book.worksheets[0]["C2"].value == 2602.9
+    assert book.worksheets[0]["B5"].value == 2602.9
 
 
 def test_translations_are_complete():

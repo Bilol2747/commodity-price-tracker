@@ -338,6 +338,29 @@ $("theme").addEventListener("click", () => {
   remember("theme", root.dataset.theme);
 });
 
+/* Saved through a blob, so the browser stores the file instead of opening it in an online viewer. */
+$("download").addEventListener("click", async (event) => {
+  event.preventDefault();
+  const link = $("download");
+  if (link.getAttribute("aria-busy") === "true") return;
+  link.setAttribute("aria-busy", "true");
+  try {
+    const response = await fetch(link.href, { cache: "no-cache" });
+    if (!response.ok) throw new Error(response.status);
+    const url = URL.createObjectURL(new Blob([await response.arrayBuffer()], { type: "application/octet-stream" }));
+    const today = new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10);
+    const saver = el("a", { href: url, download: `${text().fileName}_${today}.xlsx` });
+    document.body.append(saver);
+    saver.click();
+    saver.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch {
+    location.href = link.href; // fall back to a plain download
+  } finally {
+    link.removeAttribute("aria-busy");
+  }
+});
+
 let resizeTimer;
 addEventListener("resize", () => {
   clearTimeout(resizeTimer);
