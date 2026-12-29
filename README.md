@@ -5,10 +5,10 @@ Test task prepared for AKFA. This is not an official AKFA website; the logo belo
 
 **Live site: https://bilol2747.github.io/commodity-price-tracker/**
 
-| Material | Symbol | Source |
-|---|---|---|
-| Aluminium | MAL3 | https://www.investing.com/commodities/aluminum |
-| Polyvinyl chloride (PVC) | DPVc1 | https://www.investing.com/commodities/pvc-com-futures |
+| Material                 | Symbol | Source                                                |
+| ------------------------ | ------ | ----------------------------------------------------- |
+| Aluminium                | MAL3   | https://www.investing.com/commodities/aluminum        |
+| Polyvinyl chloride (PVC) | DPVc1  | https://www.investing.com/commodities/pvc-com-futures |
 
 ## What it does
 
@@ -30,14 +30,21 @@ cron-job.org (every hour) starts the GitHub Actions workflow
   └─ GitHub Pages publishes site/
 ```
 
-| Path | Purpose |
-|---|---|
-| `scraper/investing.py` | Opens the pages and extracts prices |
-| `scraper/store.py` | Merges new prices into the history |
-| `scraper/excel.py` | Builds the Excel files |
-| `scraper/materials.py` | List of tracked materials |
-| `site/` | The web page: plain HTML, CSS and JavaScript |
-| `.github/workflows/update-prices.yml` | Fetches, commits and deploys on every run |
+```
+scraper/
+  __main__.py       command line entry point
+  materials.py      list of tracked materials
+  investing.py      opens the pages and extracts the prices
+  store.py          merges new prices into the history
+  report/           builds the Excel workbook: sheets, chart, styles, translations
+site/
+  index.html        the page
+  styles.css
+  js/               plain JavaScript modules, no framework or build step
+tests/              tests for parsing, the history and the workbook
+data/prices.json    price history
+.github/workflows/  fetches, commits and deploys on every run
+```
 
 ## Things worth knowing
 
@@ -56,4 +63,5 @@ pip install -r requirements-dev.txt
 python -m scraper                      # fetch prices and build the data files
 python -m http.server 8000 -d site     # open http://localhost:8000
 python -m pytest                       # run the tests
+ruff check . && ruff format --check .  # check the Python code style
 ```

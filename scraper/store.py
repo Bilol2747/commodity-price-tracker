@@ -8,17 +8,20 @@ STALE_AFTER = timedelta(days=7)
 
 
 def load(path):
+    """Read the database, or start an empty one."""
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
     return {"last_run": None, "materials": {}, "fetch_log": []}
 
 
 def save(path, data):
+    """Write the database as readable JSON, so every change is visible in Git."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 def record_success(data, key, info, quote, now):
+    """Store the new quote and add its days to the history."""
     old = data["materials"].get(key, {})
     history = {row["date"]: row for row in old.get("history", [])}
     published = {row["date"]: row for row in quote["history"]}

@@ -9,7 +9,7 @@ so one page load per material is enough.
 import json
 import logging
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from selenium import webdriver
 from selenium.webdriver.support.ui import WebDriverWait
@@ -27,12 +27,13 @@ class ScrapeError(Exception):
 
 
 def open_browser():
+    """Start Chrome with a visible window."""
     # investing.com answers 403 to headless Chrome, so a normal window is used.
     # On a server without a screen, run under xvfb (see the GitHub workflow).
     options = webdriver.ChromeOptions()
     options.page_load_strategy = "eager"  # the JSON is in the HTML, no need to wait for ads
-    for argument in ("--window-size=1366,900", "--lang=en-US"):
-        options.add_argument(argument)
+    options.add_argument("--window-size=1366,900")
+    options.add_argument("--lang=en-US")
     browser = webdriver.Chrome(options=options)
     browser.set_page_load_timeout(PAGE_TIMEOUT)
     return browser
@@ -43,13 +44,23 @@ def fetch(browser, source_url):
     for attempt in range(1, ATTEMPTS + 1):
         try:
             browser.get(source_url + "-historical-data")
-            text = WebDriverWait(browser, READY_TIMEOUT).until(lambda b: b.execute_script(READ_JSON))
+            text = WebDriverWait(browser, READY_TIMEOUT).until(
+                lambda b: b.execute_script(READ_JSON)
+            )
             return parse(text)
         except Exception as error:
-            log.warning("%s: attempt %d/%d failed: %s, page title %r",
-                        source_url, attempt, ATTEMPTS, type(error).__name__, browser.title)
+            log.warning(
+                "%s: attempt %d/%d failed: %s, page title %r",
+                source_url,
+                attempt,
+                ATTEMPTS,
+                type(error).__name__,
+                browser.title,
+            )
             if attempt == ATTEMPTS:
-                raise ScrapeError(f"{type(error).__name__} (page title: {browser.title!r})") from error
+                raise ScrapeError(
+                    f"{type(error).__name__} (page title: {browser.title!r})"
+                ) from error
             time.sleep(5 * attempt)
 
 
@@ -91,4 +102,4 @@ def parse(next_data):
 
 
 def _utc(milliseconds):
-    return datetime.fromtimestamp(int(milliseconds) / 1000, tz=timezone.utc)
+    return datetime.fromtimestamp(int(milliseconds) / 1000, tz=UTC)

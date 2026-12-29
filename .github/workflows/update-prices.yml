@@ -52,8 +52,9 @@ jobs:
       # New file addresses on every deploy, so browsers never run an old cached script.
       - name: Version the page's files
         run: |
-          sed -i -E "s/(styles\.css|i18n\.js|app\.js)\"/\1?v=${GITHUB_RUN_ID}\"/" site/index.html
-          grep -c "?v=${GITHUB_RUN_ID}" site/index.html
+          sed -i -E "s/(styles\.css|app\.js)\"/\1?v=${GITHUB_RUN_ID}\"/" site/index.html
+          sed -i -E "s/(from \"\.\/[a-z0-9]+\.js)\"/\1?v=${GITHUB_RUN_ID}\"/" site/js/*.js
+          grep -c "?v=${GITHUB_RUN_ID}" site/index.html site/js/app.js
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
