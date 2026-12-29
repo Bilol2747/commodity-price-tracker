@@ -22,7 +22,7 @@ Test task prepared for AKFA. This is not an official AKFA website; the logo belo
 ## How it works
 
 ```
-GitHub Actions (every hour)
+cron-job.org (every hour) starts the GitHub Actions workflow
   └─ python -m scraper
        ├─ Selenium opens each page and reads the JSON embedded in it
        ├─ data/prices.json   price history, committed to this repository
@@ -37,7 +37,7 @@ GitHub Actions (every hour)
 | `scraper/excel.py` | Builds the Excel files |
 | `scraper/materials.py` | List of tracked materials |
 | `site/` | The web page: plain HTML, CSS and JavaScript |
-| `.github/workflows/update-prices.yml` | Hourly schedule and deployment |
+| `.github/workflows/update-prices.yml` | Fetches, commits and deploys on every run |
 
 ## Things worth knowing
 
@@ -45,7 +45,7 @@ GitHub Actions (every hour)
 - **Chrome runs with a normal window.** Investing.com answers 403 to headless Chrome, so on the server it runs under a virtual screen (`xvfb`).
 - **Each material gets a new browser.** In a shared one, the second page never got past the site's "Just a moment..." check on GitHub's servers.
 - **A failed fetch does not break the page.** Each material is retried three times. If it still fails, the last good price stays, marked as such, and the workflow run is reported as failed.
-- GitHub may start scheduled runs some minutes late.
+- **An outside timer starts the hourly run.** GitHub's own schedule did not start on time when this was set up, so [cron-job.org](https://cron-job.org) calls the workflow through the GitHub API at minute 47. Its token can only access Actions in this repository and is not stored in the code. GitHub's schedule (minute 17) stays as a backup.
 
 ## Run it locally
 
