@@ -2,7 +2,7 @@
 
 const I18N = {
   en: {
-    sections: "Sections", overview: "Overview", daily: "Daily prices", material: "Material",
+    sections: "Sections", pages: "Table pages", overview: "Overview", daily: "Daily prices", material: "Material",
     title: "Raw material prices", language: "Language", theme: "Switch light or dark theme",
     lastFetch: "Last data fetch:", schedule: "Updated automatically every day. Times are in Tashkent time.",
     download: "Download as Excel", choose: "Choose a material", period: "Period",
@@ -25,7 +25,7 @@ const I18N = {
     thousands: ",", decimal: ".",
   },
   ru: {
-    sections: "Разделы", overview: "Главная", daily: "Цены по дням", material: "Материал",
+    sections: "Разделы", pages: "Страницы таблицы", overview: "Главная", daily: "Цены по дням", material: "Материал",
     title: "Цены на сырьё", language: "Язык", theme: "Светлая или тёмная тема",
     lastFetch: "Данные получены:", schedule: "Обновляется автоматически каждый день. Время ташкентское.",
     download: "Скачать в Excel", choose: "Выберите материал", period: "Период",
@@ -48,7 +48,7 @@ const I18N = {
     thousands: "\u00a0", decimal: ",",
   },
   uz: {
-    sections: "Bo‘limlar", overview: "Asosiy", daily: "Kunlik narxlar", material: "Material",
+    sections: "Bo‘limlar", pages: "Jadval varaqlari", overview: "Asosiy", daily: "Kunlik narxlar", material: "Material",
     title: "Xomashyo narxlari", language: "Til", theme: "Yorug‘ yoki qorong‘i mavzu",
     lastFetch: "Ma’lumot olingan vaqt:", schedule: "Har kuni avtomatik yangilanadi. Vaqt Toshkent bo‘yicha.",
     download: "Excel faylini yuklab olish", choose: "Materialni tanlang", period: "Davr",

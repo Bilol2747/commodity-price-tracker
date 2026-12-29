@@ -5,7 +5,7 @@ const STALE_DAYS = 7;
 const RANGES = { d7: 7, d30: 30, all: Infinity };
 const VIEWS = ["overview", "daily"];
 const $ = (id) => document.getElementById(id);
-const state = { data: null, language: initialLanguage(), material: "aluminium", range: "all", view: currentView() };
+const state = { data: null, language: initialLanguage(), material: "aluminium", range: "all", view: currentView(), page: 0 };
 
 function initialLanguage() {
   const candidates = [new URLSearchParams(location.search).get("lang"), recall("language"),
@@ -202,9 +202,30 @@ function renderTable() {
   const rows = rowsFor(m, RANGES[state.range]);
   $("table-title").textContent = m.currency ? `${t[state.material]}, ${unit(m)}` : t[state.material];
   const newestFirst = [...rows].reverse();
-  $("rows").replaceChildren(...newestFirst.map((row) => el("tr", {},
+  const size = rowsPerPage();
+  const pages = Math.max(1, Math.ceil(rows.length / size));
+  state.page = Math.min(state.page, pages - 1);
+  const first = state.page * size;
+  const shown = newestFirst.slice(first, first + size);
+  $("rows").replaceChildren(...shown.map((row) => el("tr", {},
     el("th", { scope: "row" }, dayLabel(row.date)), el("td", { className: "strong" }, number(row.close)),
     el("td", {}, delta(row.change)), el("td", {}, number(row.open)), el("td", {}, number(row.high)), el("td", {}, number(row.low)))));
+  $("pager").hidden = pages < 2;
+  $("page-info").textContent = `${first + 1}–${first + shown.length} / ${rows.length}`;
+  const focused = $("pages").contains(document.activeElement);
+  $("pages").replaceChildren(...Array.from({ length: pages }, (_, i) => {
+    const button = el("button", { type: "button" }, String(i + 1));
+    button.dataset.value = i;
+    return button;
+  }));
+  press($("pages"), String(state.page));
+  if (focused) $("pages").children[state.page].focus();
+}
+
+/** As many rows as fit on the screen without scrolling. */
+function rowsPerPage() {
+  const other = innerWidth < 1000 ? 480 : 316; // everything on the page except the table rows
+  return Math.max(5, Math.min(25, Math.floor((innerHeight - other) / 40)));
 }
 
 /* ---------- chart ---------- */
@@ -302,9 +323,10 @@ function onPick(id, apply) {
 }
 onPick("languages", (value) => { state.language = value; remember("language", value); });
 onPick("cards", (value) => { state.material = value; });
-onPick("table-materials", (value) => { state.material = value; });
+onPick("table-materials", (value) => { state.material = value; state.page = 0; });
+onPick("pages", (value) => { state.page = Number(value); });
 onPick("ranges", (value) => { state.range = value; });
-onPick("table-ranges", (value) => { state.range = value; });
+onPick("table-ranges", (value) => { state.range = value; state.page = 0; });
 addEventListener("hashchange", () => { state.view = currentView(); render(); scrollTo(0, 0); });
 
 $("theme").addEventListener("click", () => {

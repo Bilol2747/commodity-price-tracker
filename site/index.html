@@ -22,8 +22,8 @@
       <h1 data-t="title"></h1>
     </div>
     <nav class="tabs" id="tabs" data-t-label="sections">
-      <a href="#overview" data-t="overview"></a>
-      <a href="#daily" data-t="daily"></a>
+      <a href="#overview"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 3v14h14M6 12.5l3.5-4 3 2.5L17 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="overview"></span></a>
+      <a href="#daily"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 4h14v12H3zM3 8h14M3 12h14M8 8v8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="daily"></span></a>
     </nav>
     <div class="controls">
       <div class="segmented" id="languages" role="group" data-t-label="language">
@@ -38,6 +38,7 @@
   </div>
 </header>
 
+<div class="page">
 <main>
   <div class="band">
   <section class="wrap status">
@@ -97,6 +98,10 @@
         <tbody id="rows"></tbody>
       </table>
     </div>
+    <div class="pager" id="pager">
+      <p class="muted" id="page-info"></p>
+      <div class="sheets" id="pages" role="group" data-t-label="pages"></div>
+    </div>
   </section>
   </div>
 </main>
@@ -107,6 +112,7 @@
     <p><span data-t="source"></span> <a href="https://www.investing.com/commodities/">investing.com</a> <a class="code" href="https://github.com/Bilol2747/commodity-price-tracker" data-t="code"></a></p>
   </div>
 </footer>
+</div>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>

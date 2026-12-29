@@ -42,7 +42,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .logo { width: 118px; aspect-ratio: 574 / 137; background: var(--logo) center / contain no-repeat; }
 h1 { padding-left: 18px; border-left: 1px solid var(--rule-strong); font-size: 1.0625rem; line-height: 1.6; font-weight: 500; }
 .tabs { display: flex; gap: 4px; margin-right: auto; align-self: stretch; margin-block: -14px; }
-.tabs a { display: flex; align-items: center; padding: 0 14px; border-block: 3px solid transparent; color: var(--muted); font-weight: 500; text-decoration: none; }
+.tabs a { display: flex; align-items: center; gap: 10px; padding: 0 14px; border-block: 3px solid transparent; color: var(--muted); font-weight: 500; text-decoration: none; }
 .tabs a:hover { color: var(--ink); }
 .tabs a[aria-current] { color: var(--ink); border-bottom-color: var(--brand); font-weight: 600; }
 .controls { display: flex; gap: 8px; }
@@ -106,14 +106,42 @@ dt { color: var(--muted); font-size: .875rem; } dd { font-variant-numeric: tabul
 .filters { display: flex; flex-wrap: wrap; gap: 10px; }
 .table-scroll { margin: 14px -24px 0; border-top: 1px solid var(--rule); }
 table { width: 100%; border-collapse: collapse; font-size: .9375rem; font-variant-numeric: tabular-nums; }
-th, td { padding: 11px 24px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+th, td { height: 40px; padding: 0 24px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule); }
 th:first-child { text-align: left; } tbody th { font-weight: 400; } .strong { font-weight: 600; }
 tbody tr:last-child > * { border-bottom: 0; } tbody tr:hover { background: var(--page); }
 thead th { position: sticky; top: 0; background: var(--surface); box-shadow: inset 0 -1px var(--rule); color: var(--muted); font-size: .875rem; font-weight: 500; }
+/* Page buttons hang from the table's bottom edge, like sheet tabs. */
+.pager { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin: 0 -24px -20px; padding: 0 24px 14px; border-top: 1px solid var(--rule-strong); }
+.pager p { padding-top: 10px; }
+.sheets { display: flex; flex-wrap: wrap; gap: 4px; }
+.sheets button { min-width: 44px; height: 38px; border: 1px solid var(--rule-strong); border-top: 0; border-radius: 0 0 8px 8px; background: var(--page); color: var(--muted); font-weight: 600; }
+.sheets button:hover { color: var(--ink); }
+.sheets button[aria-pressed="true"] { background: var(--action); border-color: var(--action); color: #fff; }
+
 footer { margin-top: 48px; border-top: 1px solid var(--rule); color: var(--muted); font-size: .875rem; }
 .foot-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; padding-block: 22px 32px; }
 .code { margin-left: 16px; }
 
+/* Wide screens: the header becomes a side menu. */
+@media (min-width: 1000px) {
+  body { display: grid; grid-template-columns: 236px minmax(0, 1fr); }
+  .top { position: sticky; top: 0; height: 100vh; border-bottom: 0; border-right: 1px solid var(--rule); }
+  .top-row { width: auto; height: 100%; margin: 0; padding: 24px 16px 20px; flex-direction: column; align-items: stretch; justify-content: flex-start; flex-wrap: nowrap; gap: 28px; }
+  .brand { flex-direction: column; align-items: flex-start; gap: 12px; padding-inline: 10px; }
+  .logo { width: 132px; }
+  h1 { padding: 0; border: 0; color: var(--muted); font-size: .9375rem; line-height: 1.4; }
+  .tabs { flex-direction: column; align-self: auto; margin: 0; }
+  .tabs a { min-height: 46px; padding: 0 10px; border: 0; border-radius: 8px; }
+  .tabs a:hover { background: var(--page); }
+  .tabs a[aria-current] { background: var(--selected); color: var(--selected-ink); }
+  .controls { margin-top: auto; }
+  .controls .segmented { flex: 1; } .controls .segmented button { flex: 1; padding: 0 8px; }
+  .page { display: flex; flex-direction: column; min-height: 100vh; }
+  .page footer { margin-top: auto; }
+  .content { padding-bottom: 20px; }
+  .page .wrap { width: min(1120px, 100% - 56px); }
+  .page .foot-row { padding-block: 14px; }
+}
 @media (max-width: 900px) {
   .detail-body { grid-template-columns: 1fr; gap: 20px; }
   .side { padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--rule); }
@@ -128,6 +156,8 @@ footer { margin-top: 48px; border-top: 1px solid var(--rule); color: var(--muted
   .download { width: 100%; }
   .logo { width: 84px; } .brand h1 { display: none; }
   .table-scroll { overflow-x: auto; margin-inline: -18px; }
+  .pager { margin: 0 -18px -16px; padding-inline: 18px; }
+  .tabs a { padding: 0 6px; gap: 8px; font-size: .9375rem; white-space: nowrap; }
   .band { background-image: none; }
-  th, td { padding: 10px 14px; }
+  th, td { padding: 0 14px; }
 }
