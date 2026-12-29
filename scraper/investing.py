@@ -18,6 +18,7 @@ log = logging.getLogger(__name__)
 
 ATTEMPTS = 3
 PAGE_TIMEOUT = 45
+READY_TIMEOUT = 45  # the site may show a "Just a moment..." check before the page
 READ_JSON = "const e = document.getElementById('__NEXT_DATA__'); return e && e.textContent;"
 
 
@@ -42,10 +43,11 @@ def fetch(browser, source_url):
     for attempt in range(1, ATTEMPTS + 1):
         try:
             browser.get(source_url + "-historical-data")
-            text = WebDriverWait(browser, 20).until(lambda b: b.execute_script(READ_JSON))
+            text = WebDriverWait(browser, READY_TIMEOUT).until(lambda b: b.execute_script(READ_JSON))
             return parse(text)
         except Exception as error:
-            log.warning("%s: attempt %d/%d failed: %s", source_url, attempt, ATTEMPTS, error)
+            log.warning("%s: attempt %d/%d failed: %s, page title %r",
+                        source_url, attempt, ATTEMPTS, type(error).__name__, browser.title)
             if attempt == ATTEMPTS:
                 raise ScrapeError(f"{type(error).__name__} (page title: {browser.title!r})") from error
             time.sleep(5 * attempt)
