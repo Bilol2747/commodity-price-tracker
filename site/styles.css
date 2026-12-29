@@ -1,7 +1,7 @@
 /* AKFA palette: red #ee3525, charcoal #262626, white. Red marks brand, selection and the main action. */
 :root {
   color-scheme: light;
-  --page: #f5f5f4; --surface: #ffffff; --ink: #262626; --muted: #666462; --rule: #e4e2e0; --rule-strong: #c9c6c3;
+  --page: #efeeec; --surface: #ffffff; --ink: #262626; --muted: #666462; --rule: #e4e2e0; --rule-strong: #c9c6c3;
   --brand: #ee3525; --action: #d62a1b; --action-hover: #b82014; --selected: #262626; --selected-ink: #ffffff;
   --up: #0b6b2b; --down: #b3261e; --warning: #f2a600; --warning-bg: #fdf3dc; --critical: #dc3c3d; --critical-bg: #fdecec;
   --logo: url("img/akfa-light.png");
@@ -52,7 +52,11 @@ h1 { padding-left: 18px; border-left: 1px solid var(--rule-strong); font-size: 1
 .segmented button[aria-pressed="true"] { background: var(--selected); color: var(--selected-ink); }
 .icon-button { display: grid; place-items: center; width: 44px; border-radius: 8px; border: 1px solid var(--rule); background: var(--page); }
 
-.status { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 20px 16px; }
+/* The band repeats the logo's stripes; the content below overlaps it. */
+.band { padding-bottom: 96px; background: #262626 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 620 240' fill='%23343332'%3E%3Cpath d='M60 6H620v9H72z'/%3E%3Cpath d='M86 26H620v9H98z'/%3E%3Cpath d='M112 46H620v9H124z'/%3E%3Cpath d='M138 66H620v9H150z'/%3E%3Cpath d='M164 86H620v9H176z'/%3E%3Cpath d='M190 106H620v9H202z'/%3E%3Cpath d='M216 126H620v9H228z'/%3E%3Cpath d='M242 146H620v9H254z'/%3E%3Cpath d='M268 166H620v9H280z'/%3E%3Cpath d='M294 186H620v9H306z'/%3E%3Cpath d='M320 206H620v9H332z'/%3E%3Cpath d='M346 226H620v9H358z'/%3E%3C/svg%3E") right top / auto 100% no-repeat; color: #fff; }
+.band .muted { color: #c9c6c3; }
+.content { margin-top: -96px; }
+.status { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 24px 20px; }
 .status-main { font-size: 1.0625rem; } .status-main strong { font-weight: 600; }
 .download { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 8px; background: var(--action); color: #fff; font-weight: 600; text-decoration: none; }
 .download:hover { background: var(--action-hover); color: #fff; }
@@ -69,7 +73,8 @@ h1 { padding-left: 18px; border-left: 1px solid var(--rule-strong); font-size: 1
 .card-foot { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; margin-top: 4px; min-height: 28px; font-size: .9375rem; }
 .tag { padding: 3px 10px; border-radius: 6px; background: var(--warning-bg); font-size: .875rem; }
 
-.detail { margin-top: 16px; padding: 20px 24px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; }
+.cards + .detail { margin-top: 16px; }
+.detail { padding: 20px 24px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; }
 .detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px 24px; flex-wrap: wrap; }
 .notice { display: flex; gap: 10px; margin-top: 18px; padding: 12px 14px; border-radius: 8px; font-size: .9375rem; background: var(--warning-bg); }
 .notice svg { flex: none; margin-top: 2px; }
@@ -99,12 +104,12 @@ dt { color: var(--muted); font-size: .875rem; } dd { font-variant-numeric: tabul
 .tip strong { font-size: .9375rem; color: var(--ink); }
 
 .filters { display: flex; flex-wrap: wrap; gap: 10px; }
-.table-scroll { margin-top: 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; }
+.table-scroll { margin: 14px -24px 0; border-top: 1px solid var(--rule); }
 table { width: 100%; border-collapse: collapse; font-size: .9375rem; font-variant-numeric: tabular-nums; }
 th, td { padding: 11px 24px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule); }
 th:first-child { text-align: left; } tbody th { font-weight: 400; } .strong { font-weight: 600; }
 tbody tr:last-child > * { border-bottom: 0; } tbody tr:hover { background: var(--page); }
-thead th { position: sticky; top: 0; background: var(--surface); box-shadow: inset 0 -1px var(--rule); border-radius: 10px 10px 0 0; color: var(--muted); font-size: .875rem; font-weight: 500; }
+thead th { position: sticky; top: 0; background: var(--surface); box-shadow: inset 0 -1px var(--rule); color: var(--muted); font-size: .875rem; font-weight: 500; }
 footer { margin-top: 48px; border-top: 1px solid var(--rule); color: var(--muted); font-size: .875rem; }
 .foot-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; padding-block: 22px 32px; }
 .code { margin-left: 16px; }
@@ -122,6 +127,7 @@ footer { margin-top: 48px; border-top: 1px solid var(--rule); color: var(--muted
   .price { font-size: 2.125rem; }
   .download { width: 100%; }
   .logo { width: 84px; } .brand h1 { display: none; }
-  .table-scroll { overflow-x: auto; }
+  .table-scroll { overflow-x: auto; margin-inline: -18px; }
+  .band { background-image: none; }
   th, td { padding: 10px 14px; }
 }

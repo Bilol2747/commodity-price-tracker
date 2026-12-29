@@ -38,8 +38,9 @@
   </div>
 </header>
 
-<main class="wrap">
-  <section class="status">
+<main>
+  <div class="band">
+  <section class="wrap status">
     <div>
       <p class="status-main"><span data-t="lastFetch"></span> <strong id="last-fetch">…</strong></p>
       <p class="muted" data-t="schedule"></p>
@@ -49,7 +50,9 @@
       <span data-t="download"></span>
     </a>
   </section>
+  </div>
 
+  <div class="wrap content">
   <p class="notice critical" id="load-error" role="alert" hidden></p>
 
   <div id="overview-view" hidden>
@@ -77,7 +80,7 @@
   </section>
   </div>
 
-  <section id="daily-view" hidden>
+  <section class="detail" id="daily-view" hidden>
     <div class="detail-head">
       <h2 id="table-title"></h2>
       <div class="filters">
@@ -95,6 +98,7 @@
       </table>
     </div>
   </section>
+  </div>
 </main>
 
 <footer>
