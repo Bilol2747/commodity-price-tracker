@@ -1,0 +1,55 @@
+# Aluminium and PVC price tracker
+
+A web page that tracks the daily prices of two materials from investing.com and exports them to Excel.
+
+**Live site: https://bilol2747.github.io/commodity-price-tracker/**
+
+| Material | Symbol | Source |
+|---|---|---|
+| Aluminium | MAL3 | https://www.investing.com/commodities/aluminum |
+| Polyvinyl chloride (PVC) | DPVc1 | https://www.investing.com/commodities/pvc-com-futures |
+
+## What it does
+
+- Shows the current price, daily change, and both the time of the price and the time it was fetched.
+- **Download as Excel**: summary, daily prices per material with a chart, and a log of every fetch.
+- Price chart and daily table, with a choice of material and period.
+- Uzbek, Russian and English, for both the page and the Excel file. Light and dark themes, works on phones.
+
+## How it works
+
+```
+GitHub Actions (every hour)
+  └─ python -m scraper
+       ├─ Selenium opens each page and reads the JSON embedded in it
+       ├─ data/prices.json   price history, committed to this repository
+       └─ site/data/         JSON and Excel files for the page
+  └─ GitHub Pages publishes site/
+```
+
+| Path | Purpose |
+|---|---|
+| `scraper/investing.py` | Opens the pages and extracts prices |
+| `scraper/store.py` | Merges new prices into the history |
+| `scraper/excel.py` | Builds the Excel files |
+| `scraper/materials.py` | List of tracked materials |
+| `site/` | The web page: plain HTML, CSS and JavaScript |
+| `.github/workflows/update-prices.yml` | Hourly schedule and deployment |
+
+## Things worth knowing
+
+- **The PVC price is old at the source.** Investing.com has published no new DPVc1 price since 7 March 2025. The page and the Excel file say so instead of presenting it as current. If the source resumes, new prices appear automatically.
+- **Chrome runs with a normal window.** Investing.com answers 403 to headless Chrome, so on the server it runs under a virtual screen (`xvfb`).
+- **A failed fetch does not break the page.** Each material is retried three times. If it still fails, the last good price stays, marked as such, and the workflow run is reported as failed.
+- GitHub may start scheduled runs some minutes late.
+
+## Run it locally
+
+Requires Python 3.12+ and Google Chrome.
+
+```
+pip install -r requirements-dev.txt
+python -m scraper                      # fetch prices and build the data files
+python -m http.server 8000 -d site     # open http://localhost:8000
+python -m pytest                       # run the tests
+```
