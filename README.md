@@ -13,7 +13,7 @@ Test task prepared for AKFA. This is not an official AKFA website; the logo belo
 ## What it does
 
 - Shows the current price, daily change, and both the time of the price and the time it was fetched.
-- **Download as Excel**: summary, daily prices per material with a chart, and a log of every fetch.
+- **Download as Excel**: a summary with a chart, and the daily prices of each material.
 - **Overview**: click a material to see its chart and the change, high, low and average for the chosen period.
 - **Daily prices**: the full table for each material.
 - **Guide**: what every figure means and where it comes from.

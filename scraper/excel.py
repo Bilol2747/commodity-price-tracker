@@ -4,10 +4,15 @@ from datetime import date, datetime, timedelta, timezone
 from math import ceil, floor
 
 from openpyxl import Workbook
-from openpyxl.chart import LineChart, Reference
+from openpyxl.chart import AreaChart, LineChart, Reference
 from openpyxl.chart.axis import DateAxis
+from openpyxl.chart.label import DataLabel, DataLabelList
+from openpyxl.chart.marker import DataPoint, Marker
 from openpyxl.chart.shapes import GraphicalProperties
+from openpyxl.chart.text import RichText
+from openpyxl.drawing.fill import GradientFillProperties, GradientStop, LinearShadeProperties
 from openpyxl.drawing.line import LineProperties
+from openpyxl.drawing.text import CharacterProperties, Paragraph, ParagraphProperties
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
@@ -17,42 +22,43 @@ TASHKENT = timezone(timedelta(hours=5))
 PRICE, DAY, MOMENT = "#,##0.00", "dd.mm.yyyy", "dd.mm.yyyy hh:mm"
 CHANGE = "[Color10]+#,##0.00;[Red]-#,##0.00;0.00"
 PERCENT = "[Color10]+0.00%;[Red]-0.00%;0.00%"
-INK, RED, RULE = "262626", "D62A1B", "D9D6D3"
+INK, RED, RULE, MUTED = "262626", "D62A1B", "D9D6D3", "666462"
+SIZE = 14  # body text, in points
 LINE = Border(bottom=Side(style="thin", color=RULE))
 
 TEXT = {
     "en": {
         "title": "Raw material prices", "subtitle": "Source: investing.com. Times are in Tashkent time.",
-        "summary": "Summary", "log": "Fetch log", "aluminium": "Aluminium", "pvc": "PVC", "t": "tonne",
+        "summary": "Summary", "aluminium": "Aluminium", "pvc": "PVC", "t": "tonne",
         "indicator": "Indicator", "price": "Price", "unit": "Unit", "change": "Change vs previous day",
         "change_pct": "Change vs previous day, %", "d7": "Change over 7 days, %", "d30": "Change over 30 days, %",
         "previous": "Previous close", "market_time": "Price time", "fetched_at": "Fetched at",
-        "status": "Status", "source": "Source page", "material": "Material", "currency": "Currency",
+        "status": "Status", "source": "Source page", "currency": "Currency",
         "ok": "Up to date", "stale": "Source has not updated this price recently",
-        "error": "Last fetch failed, previous price shown", "fetched": "Fetched", "failed": "Failed",
+        "error": "Last fetch failed, previous price shown",
         "date": "Date", "open": "Open", "high": "High", "low": "Low", "close": "Close", "day_pct": "Change, %",
     },
     "ru": {
         "title": "Цены на сырьё", "subtitle": "Источник: investing.com. Время ташкентское.",
-        "summary": "Сводка", "log": "Журнал загрузок", "aluminium": "Алюминий", "pvc": "ПВХ", "t": "тонна",
+        "summary": "Сводка", "aluminium": "Алюминий", "pvc": "ПВХ", "t": "тонна",
         "indicator": "Показатель", "price": "Цена", "unit": "Единица", "change": "Изменение к предыдущему дню",
         "change_pct": "Изменение к предыдущему дню, %", "d7": "Изменение за 7 дней, %",
         "d30": "Изменение за 30 дней, %", "previous": "Предыдущее закрытие", "market_time": "Время цены",
-        "fetched_at": "Получено", "status": "Статус", "source": "Страница источника", "material": "Материал",
+        "fetched_at": "Получено", "status": "Статус", "source": "Страница источника",
         "currency": "Валюта", "ok": "Актуально", "stale": "Источник давно не обновлял эту цену",
-        "error": "Последняя загрузка не удалась, показана прежняя цена", "fetched": "Получено", "failed": "Ошибка",
+        "error": "Последняя загрузка не удалась, показана прежняя цена",
         "date": "Дата", "open": "Открытие", "high": "Максимум", "low": "Минимум", "close": "Закрытие",
         "day_pct": "Изменение, %",
     },
     "uz": {
         "title": "Xomashyo narxlari", "subtitle": "Manba: investing.com. Vaqt Toshkent bo‘yicha.",
-        "summary": "Umumiy", "log": "Yuklash jurnali", "aluminium": "Alyuminiy", "pvc": "PVX", "t": "tonna",
+        "summary": "Umumiy", "aluminium": "Alyuminiy", "pvc": "PVX", "t": "tonna",
         "indicator": "Ko‘rsatkich", "price": "Narx", "unit": "Birlik", "change": "Oldingi kunga nisbatan",
         "change_pct": "Oldingi kunga nisbatan, %", "d7": "7 kunlik o‘zgarish, %", "d30": "30 kunlik o‘zgarish, %",
         "previous": "Oldingi yopilish", "market_time": "Narx vaqti", "fetched_at": "Olingan vaqti",
-        "status": "Holati", "source": "Manba sahifasi", "material": "Material", "currency": "Valyuta",
+        "status": "Holati", "source": "Manba sahifasi", "currency": "Valyuta",
         "ok": "Yangi", "stale": "Manba bu narxni anchadan beri yangilamagan",
-        "error": "Oxirgi yuklash muvaffaqiyatsiz, avvalgi narx ko‘rsatilgan", "fetched": "Olindi", "failed": "Xato",
+        "error": "Oxirgi yuklash muvaffaqiyatsiz, avvalgi narx ko‘rsatilgan",
         "date": "Sana", "open": "Ochilish", "high": "Eng yuqori", "low": "Eng past", "close": "Yopilish",
         "day_pct": "O‘zgarish, %",
     },
@@ -70,7 +76,6 @@ def build(data, language, path):
         if len(material["history"]) > 1:
             book.worksheets[0].add_chart(_chart(sheet, material, text), f"E{chart_row}")
             chart_row += 21
-    _fetch_log(book.create_sheet(text["log"]), data, text)
     for sheet in book:
         sheet.sheet_view.showGridLines = False
         sheet.page_setup.orientation = "landscape"
@@ -84,9 +89,10 @@ def _summary(sheet, data, text):
     """One column per material, so the two can be read side by side."""
     sheet.title = text["summary"]
     sheet["A1"], sheet["A2"] = text["title"], text["subtitle"]
-    sheet["A1"].font = Font(bold=True, size=16, color=RED)
-    sheet["A2"].font = Font(color="666462")
-    sheet.row_dimensions[1].height = 28
+    sheet["A1"].font = Font(bold=True, size=24, color=RED)
+    sheet["A2"].font = Font(size=SIZE, color=MUTED)
+    sheet.row_dimensions[1].height = 38
+    sheet.row_dimensions[2].height = 22
     sheet["A1"].alignment = Alignment(vertical="center")
 
     materials = data["materials"]
@@ -117,19 +123,19 @@ def _summary(sheet, data, text):
         row = sheet.max_row
         for cell in sheet[row]:
             cell.border = LINE
+            cell.font = Font(size=SIZE)
             cell.alignment = Alignment(horizontal="left" if cell.column == 1 else "right", vertical="center", wrap_text=True)
             if number_format and cell.column > 1:
                 cell.number_format = number_format
             if name == "price":
-                cell.font = Font(bold=True, size=14)
+                cell.font = Font(bold=True, size=20)
             if name == "source" and cell.column > 1:
                 cell.hyperlink, cell.value = cell.value, "investing.com"
-                cell.font = Font(underline="single", color="0563C1")
-        sheet.row_dimensions[row].height = {"price": 26, "status": 42}.get(name, 20)
-    sheet.column_dimensions["A"].width = 34
+                cell.font = Font(size=SIZE, underline="single", color="0563C1")
+        sheet.row_dimensions[row].height = {"price": 36, "status": 46}.get(name, 27)
+    sheet.column_dimensions["A"].width = 46
     for column in range(2, len(materials) + 2):
-        sheet.column_dimensions[get_column_letter(column)].width = 32
-    sheet.freeze_panes = "A5"
+        sheet.column_dimensions[get_column_letter(column)].width = 36
 
 
 def _history(sheet, material, text):
@@ -145,39 +151,67 @@ def _history(sheet, material, text):
 
 
 def _chart(sheet, material, text):
-    """Closing prices from a daily sheet. The date axis puts the oldest day on the left."""
-    last_row = len(material["history"]) + 1
-    chart = LineChart()
-    chart.title = f"{sheet.title}, {material.get('currency')} / {text[material['unit']]}"
-    chart.add_data(Reference(sheet, min_col=2, min_row=1, max_row=last_row), titles_from_data=True)
-    chart.set_categories(Reference(sheet, min_col=1, min_row=2, max_row=last_row))
-    chart.legend = None
-    chart.height, chart.width = 10, 22
-    chart.x_axis = DateAxis(crossAx=100, majorUnit=7, majorTimeUnit="days")
-    chart.x_axis.number_format = "dd.mm"
-    chart.y_axis.crossAx = 500
-    chart.x_axis.delete = chart.y_axis.delete = False
-    chart.y_axis.number_format = "#,##0"
-    chart.y_axis.majorGridlines.spPr = GraphicalProperties(ln=LineProperties(solidFill="E1E5EA"))
-    line = chart.series[0]
+    """Closing prices from a daily sheet: a line over a soft fill, with the high, low and latest day labelled."""
+    closes = [r["close"] for r in material["history"]]  # oldest first: Excel numbers points along the date axis
+    last_row = len(closes) + 1
+    prices = Reference(sheet, min_col=2, min_row=1, max_row=last_row)
+    days = Reference(sheet, min_col=1, min_row=2, max_row=last_row)
+
+    chart, line_chart = AreaChart(), LineChart()
+    for part in (chart, line_chart):
+        part.add_data(prices, titles_from_data=True)
+        part.set_categories(days)
+        # The date axis puts the oldest day on the left.
+        part.x_axis = DateAxis(crossAx=100, majorUnit=7, majorTimeUnit="days")
+        part.y_axis.crossAx = 500
+
+    fade = GradientFillProperties(
+        gsLst=[GradientStop(pos=0, srgbClr="F2A59D"), GradientStop(pos=100000, srgbClr="FFFFFF")],
+        lin=LinearShadeProperties(ang=5400000),
+    )
+    chart.series[0].graphicalProperties = GraphicalProperties(gradFill=fade, ln=LineProperties(noFill=True))
+
+    line = line_chart.series[0]
     line.smooth = False
-    line.graphicalProperties.line.solidFill = RED
-    line.graphicalProperties.line.width = 22000
-    closes = [r["close"] for r in material["history"]]
-    margin = (max(closes) - min(closes)) * 0.1 or 1
+    line.marker = Marker(symbol="none")
+    line.graphicalProperties = GraphicalProperties(ln=LineProperties(solidFill=RED, w=34000, cap="rnd"))
+    high, low = closes.index(max(closes)), closes.index(min(closes))
+    labels = []
+    for index in sorted({high, low, len(closes) - 1}):
+        dot = Marker(symbol="circle", size=10)
+        dot.graphicalProperties = GraphicalProperties(solidFill=RED, ln=LineProperties(solidFill="FFFFFF", w=19000))
+        line.dPt.append(DataPoint(idx=index, marker=dot, spPr=line.graphicalProperties))
+        labels.append(DataLabel(idx=index, dLblPos="b" if index == low else "t", numFmt=PRICE, txPr=_chart_text(1300, INK, True),
+                                showVal=True, showSerName=False, showCatName=False, showLegendKey=False, showPercent=False))
+    line.dLbls = DataLabelList(dLbl=labels, showVal=False, showSerName=False, showCatName=False,
+                               showLegendKey=False, showPercent=False)
+    chart += line_chart
+
+    chart.title = f"{sheet.title}, {material.get('currency')} / {text[material['unit']]}"
+    chart.title.tx.rich.p[0].pPr = ParagraphProperties(defRPr=CharacterProperties(sz=1800, b=True, solidFill=INK))
+    chart.title.overlay = False
+    chart.legend = None
+    chart.roundedCorners = False
+    chart.height, chart.width = 14, 28
+    chart.graphical_properties = GraphicalProperties(solidFill="FFFFFF", ln=LineProperties(solidFill=RULE))
+    for axis in (chart.x_axis, chart.y_axis):
+        axis.delete = False
+        axis.txPr = _chart_text(1200, MUTED)
+        axis.majorTickMark = "none"
+    chart.x_axis.number_format = "dd.mm"
+    chart.x_axis.graphicalProperties = GraphicalProperties(ln=LineProperties(solidFill="BDB9B5"))
+    chart.y_axis.number_format = "#,##0"
+    chart.y_axis.graphicalProperties = GraphicalProperties(ln=LineProperties(noFill=True))
+    chart.y_axis.majorGridlines.spPr = GraphicalProperties(ln=LineProperties(solidFill="ECE9E6"))
+    margin = (max(closes) - min(closes)) * 0.15 or 1
     chart.y_axis.scaling.min = floor((min(closes) - margin) / 50) * 50
     chart.y_axis.scaling.max = ceil((max(closes) + margin) / 50) * 50
     return chart
 
 
-def _fetch_log(sheet, data, text):
-    rows = [
-        [_local(r["fetched_at"]), text[r["material"]], r["price"], r["currency"],
-         _local(r["market_time"]), text["fetched" if r["status"] == "ok" else "failed"]]
-        for r in reversed(data["fetch_log"])
-    ]
-    names = ("fetched_at", "material", "price", "currency", "market_time", "status")
-    _table(sheet, [text[n] for n in names], rows, {1: MOMENT, 3: PRICE, 5: MOMENT})
+def _chart_text(size, color, bold=False):
+    style = CharacterProperties(sz=size, b=bold, solidFill=color)
+    return RichText(p=[Paragraph(pPr=ParagraphProperties(defRPr=style), endParaRPr=style)])
 
 
 def _table(sheet, header, rows, formats):
@@ -186,22 +220,22 @@ def _table(sheet, header, rows, formats):
         sheet.append(row)
     _header(sheet, 1)
     for row in sheet.iter_rows(min_row=2):
+        sheet.row_dimensions[row[0].row].height = 24
         for cell in row:
             cell.border = LINE
-            cell.alignment = Alignment(horizontal="center")
+            cell.font = Font(size=SIZE, bold=cell.column == 2)
+            cell.alignment = Alignment(horizontal="center", vertical="center")
             if cell.column in formats:
                 cell.number_format = formats[cell.column]
     for index, name in enumerate(header, 1):
-        sheet.column_dimensions[get_column_letter(index)].width = max(len(name) + 5, 19 if formats.get(index) == MOMENT else 14)
-    sheet.freeze_panes = "A2"
-    sheet.auto_filter.ref = sheet.dimensions
+        sheet.column_dimensions[get_column_letter(index)].width = max(len(name) * 1.4 + 4, 18)
 
 
 def _header(sheet, row, right_from=None):
-    sheet.row_dimensions[row].height = 24
+    sheet.row_dimensions[row].height = 32
     for cell in sheet[row]:
         side = "center" if right_from is None else "right" if cell.column >= right_from else "left"
-        cell.font = Font(bold=True, color="FFFFFF")
+        cell.font = Font(bold=True, size=SIZE, color="FFFFFF")
         cell.fill = PatternFill("solid", fgColor=INK)
         cell.alignment = Alignment(horizontal=side, vertical="center")
 
