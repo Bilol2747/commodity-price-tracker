@@ -173,12 +173,14 @@ def _chart(sheet, material, text):
 
     line = line_chart.series[0]
     line.smooth = False
-    line.marker = Marker(symbol="none")
+    # A dot on every day shows where to point: Excel then displays that day's date and price.
+    line.marker = Marker(symbol="circle", size=6)
+    line.marker.graphicalProperties = GraphicalProperties(solidFill="FFFFFF", ln=LineProperties(solidFill=RED, w=15000))
     line.graphicalProperties = GraphicalProperties(ln=LineProperties(solidFill=RED, w=34000, cap="rnd"))
     high, low = closes.index(max(closes)), closes.index(min(closes))
     labels = []
     for index in sorted({high, low, len(closes) - 1}):
-        dot = Marker(symbol="circle", size=10)
+        dot = Marker(symbol="circle", size=11)
         dot.graphicalProperties = GraphicalProperties(solidFill=RED, ln=LineProperties(solidFill="FFFFFF", w=19000))
         line.dPt.append(DataPoint(idx=index, marker=dot, spPr=line.graphicalProperties))
         labels.append(DataLabel(idx=index, dLblPos="b" if index == low else "t", numFmt=PRICE, txPr=_chart_text(1300, INK, True),
