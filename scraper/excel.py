@@ -102,7 +102,7 @@ def _history(sheet, material, text):
     chart.y_axis.majorGridlines.spPr = GraphicalProperties(ln=LineProperties(solidFill="E1E5EA"))
     line = chart.series[0]
     line.smooth = False
-    line.graphicalProperties.line.solidFill = "257DE0"
+    line.graphicalProperties.line.solidFill = "E03020"
     line.graphicalProperties.line.width = 22000
     closes = [r["close"] for r in material["history"]]
     margin = (max(closes) - min(closes)) * 0.1 or 1
@@ -127,7 +127,7 @@ def _table(sheet, header, rows, formats):
         sheet.append(row)
     for cell in sheet[1]:
         cell.font = Font(bold=True, color="FFFFFF")
-        cell.fill = PatternFill("solid", fgColor="1F2A37")
+        cell.fill = PatternFill("solid", fgColor="262626")
         cell.alignment = Alignment(vertical="center")
     for column, number_format in formats.items():
         sheet.cell(1, column).alignment = Alignment(horizontal="right", vertical="center")

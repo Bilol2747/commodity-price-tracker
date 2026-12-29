@@ -2,9 +2,10 @@
 
 const DAY = 86400000;
 const STALE_DAYS = 7;
-const RANGES = { d30: 30, d90: 90, all: Infinity };
+const RANGES = { d7: 7, d30: 30, all: Infinity };
+const FIRST_ROWS = 10;
 const $ = (id) => document.getElementById(id);
-const state = { data: null, language: initialLanguage(), material: "aluminium", range: "d90" };
+const state = { data: null, language: initialLanguage(), material: "aluminium", range: "all", allRows: false };
 
 function initialLanguage() {
   const candidates = [new URLSearchParams(location.search).get("lang"), recall("language"),
@@ -53,12 +54,33 @@ function svg(tag, attributes, content) {
 const direction = (value) => (value > 0 ? "up" : value < 0 ? "down" : "flat");
 const arrow = (value) => (value > 0 ? "▲ " : value < 0 ? "▼ " : "");
 
+/* ---------- calculations ---------- */
+
+const percent = (now, before) => (now / before - 1) * 100;
+
+/** Index of the last close at least `days` days before the newest one; -1 if history is too short. */
+function baseIndex(m, days) {
+  const newest = m.history.length ? Date.parse(m.history.at(-1).date) : 0;
+  return m.history.findLastIndex((row) => newest - Date.parse(row.date) >= days * DAY);
+}
+function changeOver(m, days) {
+  const base = baseIndex(m, days);
+  return base < 0 ? null : percent(m.history.at(-1).close, m.history[base].close);
+}
+/** Rows of the chosen period, starting at the same base day as changeOver, so both show the same change. */
+function rowsFor(m, days) {
+  return m.history
+    .map((row, i) => ({ ...row, change: i ? percent(row.close, m.history[i - 1].close) : null }))
+    .slice(Math.max(0, baseIndex(m, days)));
+}
+const isStale = (m) => Date.now() - Date.parse(m.market_time) > STALE_DAYS * DAY;
+
 /* ---------- rendering ---------- */
 
 function render() {
   const t = text();
   document.documentElement.lang = state.language;
-  document.title = t.title;
+  document.title = `${t.title} | AKFA`;
   for (const node of document.querySelectorAll("[data-t]")) node.textContent = t[node.dataset.t];
   for (const node of document.querySelectorAll("[data-t-label]")) {
     node.setAttribute("aria-label", t[node.dataset.tLabel]);
@@ -72,29 +94,47 @@ function render() {
   const materials = state.data.materials;
   const fetched = Object.values(materials).map((m) => m.fetched_at).filter(Boolean).sort();
   $("last-fetch").textContent = fetched.length ? tashkent(fetched.at(-1)).full : "–";
-  $("cards").replaceChildren(...Object.entries(materials).map(([key, m]) => card(key, m)));
-  $("history").hidden = false;
-  options($("materials"), Object.keys(materials), state.material);
+  renderCards(materials);
   options($("ranges"), Object.keys(RANGES), state.range);
-  renderHistory();
+  $("detail").hidden = $("table-section").hidden = false;
+  renderDetail();
+}
+
+function renderCards(materials) {
+  const focused = document.activeElement?.closest?.("#cards button")?.dataset.value;
+  $("cards").replaceChildren(...Object.entries(materials).map(([key, m]) => card(key, m)));
+  press($("cards"), state.material);
+  if (focused) $("cards").querySelector(`[data-value="${focused}"]`).focus();
 }
 
 function card(key, m) {
   const t = text();
-  const head = el("div", { className: "card-head" }, el("h2", {}, t[`${key}Full`]),
-    el("a", { className: "muted", href: m.source_url }, m.symbol));
-  if (m.last == null) return el("article", { className: "panel" }, head, notice("critical", t.noPrice));
+  const button = el("button", { type: "button", className: "card" });
+  button.dataset.value = key;
+  button.append(el("span", { className: "card-head" }, el("span", { className: "card-name" }, t[key]),
+    el("span", { className: "muted" }, m.symbol)));
+  if (m.last == null) {
+    button.append(el("span", { className: "muted" }, t.noPrice));
+    return button;
+  }
+  const trend = (label, value) => el("span", {}, el("span", { className: "muted" }, label), " ", delta(value));
+  const week = changeOver(m, 7), month = changeOver(m, 30);
+  button.append(
+    el("span", { className: "price" }, number(m.last), el("span", { className: "unit" }, unit(m))),
+    el("span", { className: "day-change" },
+      el("span", { className: direction(m.change) }, `${arrow(m.change)}${signed(m.change)} (${signed(m.change_pct)}%)`), " ",
+      el("span", { className: "muted" }, t.vsPrevious)),
+    el("span", { className: "card-foot" },
+      week == null ? null : trend(t.in7, week), month == null ? null : trend(t.in30, month),
+      isStale(m) ? el("span", { className: "tag" }, t.staleTag(tashkent(m.market_time).day)) : null));
+  return button;
+}
 
-  const facts = [[t.open, number(m.open)], [t.high, number(m.high)], [t.low, number(m.low)],
-    [t.priceTime, tashkent(m.market_time).full], [t.fetched, tashkent(m.fetched_at).full]];
-  const stale = Date.now() - Date.parse(m.market_time) > STALE_DAYS * DAY;
-  return el("article", { className: "panel" }, head,
-    el("p", { className: "price" }, number(m.last), el("span", { className: "unit" }, unit(m))),
-    el("p", { className: `delta ${direction(m.change)}` },
-      `${arrow(m.change)}${signed(m.change)} (${signed(m.change_pct)}%)`),
-    el("dl", {}, ...facts.map(([name, value]) => el("div", {}, el("dt", {}, name), el("dd", {}, value)))),
-    m.error ? notice("critical", t.failed) : null,
-    stale ? notice("warning", t.stale(tashkent(m.market_time).day)) : null);
+const delta = (value) => (value == null ? "–"
+  : el("span", { className: `delta ${direction(value)}` }, `${arrow(value)}${signed(value)}%`));
+
+function facts(list, entries) {
+  list.replaceChildren(...entries.map(([name, value]) => el("div", {}, el("dt", {}, name), el("dd", {}, value))));
 }
 
 function notice(kind, message) {
@@ -104,21 +144,55 @@ function notice(kind, message) {
   return el("p", { className: `notice ${kind}` }, icon, el("span", {}, message));
 }
 
-function renderHistory() {
+function renderDetail() {
   const t = text();
   const m = state.data.materials[state.material];
-  const all = m.history.map((row, i) => ({ ...row, change: i ? (row.close / m.history[i - 1].close - 1) * 100 : null }));
-  const newest = all.length ? Date.parse(all.at(-1).date) : 0;
-  const rows = all.filter((row) => newest - Date.parse(row.date) <= RANGES[state.range] * DAY);
+  const rows = rowsFor(m, RANGES[state.range]);
+  const priced = m.last != null;
 
-  $("chart-title").textContent = m.currency ? t.chartTitle(t[state.material], unit(m)) : t[state.material];
-  if (rows.length > 1) drawChart($("chart"), rows, m);
-  else $("chart").replaceChildren(el("p", { className: "empty" }, rows.length ? t.fewPoints : t.noRows));
+  $("detail-title").textContent = t[`${state.material}Full`];
+  $("detail-sub").replaceChildren(priced ? `${t.chartTitle(unit(m))} · ` : "",
+    el("a", { href: m.source_url, target: "_blank", rel: "noopener" }, t.openSource));
+  $("notices").replaceChildren(...[
+    m.error ? notice("critical", t.failed) : null,
+    priced && isStale(m) ? notice("warning", t.stale(tashkent(m.market_time).day)) : null,
+  ].filter(Boolean));
 
-  $("rows").replaceChildren(...[...rows].reverse().map((row) => el("tr", {},
-    el("th", { scope: "row" }, dayLabel(row.date)), el("td", {}, number(row.close)),
-    el("td", { className: direction(row.change) }, row.change == null ? "–" : `${signed(row.change)}%`),
-    el("td", {}, number(row.open)), el("td", {}, number(row.high)), el("td", {}, number(row.low)))));
+  const trend = rows.length > 1;
+  $("ranges").hidden = m.history.length < 2;
+  $("summary").hidden = !trend;
+  if (trend) {
+    const closes = rows.map((row) => row.close);
+    facts($("summary"), [
+      [t.periodChange, delta(percent(closes.at(-1), closes[0]))],
+      [t.periodHigh, number(Math.max(...closes))],
+      [t.periodLow, number(Math.min(...closes))],
+      [t.average, number(closes.reduce((sum, value) => sum + value, 0) / closes.length)],
+    ]);
+    drawChart($("chart"), rows, m);
+  } else {
+    $("chart").replaceChildren(el("p", { className: "empty" }, rows.length ? t.fewPoints : t.noRows));
+  }
+
+  $("today-title").parentElement.hidden = !priced;
+  if (priced) {
+    $("today-title").textContent = t.session(dayLabel(m.market_time));
+    facts($("today"), [[t.open, number(m.open)], [t.high, number(m.high)], [t.low, number(m.low)],
+      [t.priceTime, tashkent(m.market_time).full], [t.fetched, tashkent(m.fetched_at).full]]);
+  }
+  renderTable(rows);
+}
+
+function renderTable(rows) {
+  const t = text();
+  $("table-title").textContent = t.tableTitle(t[state.material]);
+  const newestFirst = [...rows].reverse();
+  $("rows").replaceChildren(...newestFirst.slice(0, state.allRows ? undefined : FIRST_ROWS).map((row) => el("tr", {},
+    el("th", { scope: "row" }, dayLabel(row.date)), el("td", { className: "strong" }, number(row.close)),
+    el("td", {}, delta(row.change)), el("td", {}, number(row.open)), el("td", {}, number(row.high)), el("td", {}, number(row.low)))));
+  $("more").hidden = rows.length <= FIRST_ROWS;
+  $("more").textContent = state.allRows ? t.showLess : t.showAll(rows.length);
+  $("more").setAttribute("aria-expanded", state.allRows);
 }
 
 /* ---------- chart ---------- */
@@ -133,7 +207,7 @@ function drawChart(box, rows, m) {
   const y = (value) => height - pad.bottom - (value - low) / (high - low) * (height - pad.top - pad.bottom);
 
   const chart = svg("svg", { viewBox: `0 0 ${width} ${height}`, width, height, tabindex: 0, role: "img",
-    "aria-label": $("chart-title").textContent });
+    "aria-label": `${text()[state.material]}. ${text().chartTitle(unit(m))}` });
   for (const tick of ticks) {
     chart.append(svg("line", { x1: pad.left, x2: width - pad.right, y1: y(tick), y2: y(tick), class: "grid" }),
       svg("text", { x: pad.left - 8, y: y(tick) + 4, "text-anchor": "end" }, number(tick, 0)));
@@ -144,8 +218,8 @@ function drawChart(box, rows, m) {
     chart.append(svg("text", { x: x(times[index]), y: height - 6,
       "text-anchor": i === 0 ? "start" : i === labels - 1 ? "end" : "middle" }, dayLabel(rows[index].date, false)));
   }
-  chart.append(svg("path", { class: "line",
-    d: rows.map((r, i) => `${i ? "L" : "M"}${x(times[i]).toFixed(1)} ${y(r.close).toFixed(1)}`).join("") }));
+  const line = rows.map((r, i) => `${i ? "L" : "M"}${x(times[i]).toFixed(1)} ${y(r.close).toFixed(1)}`).join("");
+  chart.append(svg("path", { class: "line", d: line }));
 
   const cross = svg("line", { y1: pad.top, y2: height - pad.bottom, class: "cross" });
   const dot = svg("circle", { r: 5, class: "dot" });
@@ -215,8 +289,9 @@ function onPick(id, apply) {
   });
 }
 onPick("languages", (value) => { state.language = value; remember("language", value); });
-onPick("materials", (value) => { state.material = value; });
+onPick("cards", (value) => { state.material = value; state.allRows = false; });
 onPick("ranges", (value) => { state.range = value; });
+$("more").addEventListener("click", () => { state.allRows = !state.allRows; renderDetail(); });
 
 $("theme").addEventListener("click", () => {
   const root = document.documentElement;
@@ -228,7 +303,7 @@ $("theme").addEventListener("click", () => {
 let resizeTimer;
 addEventListener("resize", () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => state.data && renderHistory(), 120);
+  resizeTimer = setTimeout(() => state.data && renderDetail(), 120);
 });
 
 async function load() {

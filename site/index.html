@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aluminium and PVC prices</title>
-<meta name="description" content="Aluminium and PVC futures prices from investing.com, updated automatically, with Excel download.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f2a37'/%3E%3Cpath d='M6 21l7-7 5 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Raw material prices</title>
+<meta name="description" content="Daily aluminium and PVC prices from investing.com with Excel download. Test task for AKFA.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="styles.css">
 <script>
   try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
@@ -14,7 +17,10 @@
 <body>
 <header class="top">
   <div class="wrap top-row">
-    <h1 data-t="title"></h1>
+    <div class="brand">
+      <span class="logo" role="img" aria-label="AKFA"></span>
+      <h1 data-t="title"></h1>
+    </div>
     <div class="controls">
       <div class="segmented" id="languages" role="group" data-t-label="language">
         <button type="button" data-value="uz" lang="uz" title="O‘zbekcha">UZ</button>
@@ -42,19 +48,28 @@
 
   <p class="notice critical" id="load-error" role="alert" hidden></p>
 
-  <section class="cards" id="cards"></section>
+  <section class="cards" id="cards" role="group" data-t-label="choose"></section>
 
-  <section class="history" id="history" hidden>
-    <h2 data-t="history"></h2>
-    <div class="filters">
-      <div class="segmented" id="materials" role="group" data-t-label="material"></div>
+  <section class="detail" id="detail" aria-live="polite" hidden>
+    <div class="detail-head">
+      <div>
+        <h2 id="detail-title"></h2>
+        <p class="muted" id="detail-sub"></p>
+      </div>
       <div class="segmented" id="ranges" role="group" data-t-label="period"></div>
     </div>
-    <div class="panel">
-      <p class="chart-title" id="chart-title"></p>
-      <div id="chart"></div>
+    <div id="notices"></div>
+    <dl class="summary" id="summary"></dl>
+    <div id="chart"></div>
+    <div class="today">
+      <h3 id="today-title"></h3>
+      <dl id="today"></dl>
     </div>
-    <div class="panel table-panel" tabindex="0" role="region" data-t-label="history">
+  </section>
+
+  <section class="table-section" id="table-section" hidden>
+    <h2 id="table-title"></h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="table-title">
       <table>
         <thead><tr>
           <th scope="col" data-t="date"></th><th scope="col" data-t="close"></th><th scope="col" data-t="change"></th>
@@ -63,12 +78,15 @@
         <tbody id="rows"></tbody>
       </table>
     </div>
+    <button type="button" class="more" id="more" hidden></button>
   </section>
 </main>
 
-<footer class="wrap muted">
-  <span data-t="source"></span> <a href="https://www.investing.com/commodities/">investing.com</a> ·
-  <a href="https://github.com/Bilol2747/commodity-price-tracker" data-t="code"></a>
+<footer>
+  <div class="wrap foot-row">
+    <p data-t="disclaimer"></p>
+    <p><span data-t="source"></span> <a href="https://www.investing.com/commodities/">investing.com</a> <a class="code" href="https://github.com/Bilol2747/commodity-price-tracker" data-t="code"></a></p>
+  </div>
 </footer>
 <script src="i18n.js"></script>
 <script src="app.js"></script>

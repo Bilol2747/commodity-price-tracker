@@ -1,6 +1,7 @@
 # Aluminium and PVC price tracker
 
 A web page that tracks the daily prices of two materials from investing.com and exports them to Excel.
+Test task prepared for AKFA. This is not an official AKFA website; the logo belongs to AKFA.
 
 **Live site: https://bilol2747.github.io/commodity-price-tracker/**
 
@@ -13,7 +14,7 @@ A web page that tracks the daily prices of two materials from investing.com and 
 
 - Shows the current price, daily change, and both the time of the price and the time it was fetched.
 - **Download as Excel**: summary, daily prices per material with a chart, and a log of every fetch.
-- Price chart and daily table, with a choice of material and period.
+- Click a material to see its price chart, daily table, and the change, high, low and average for the chosen period.
 - Uzbek, Russian and English, for both the page and the Excel file. Light and dark themes, works on phones.
 
 ## How it works
@@ -40,6 +41,7 @@ GitHub Actions (every hour)
 
 - **The PVC price is old at the source.** Investing.com has published no new DPVc1 price since 7 March 2025. The page and the Excel file say so instead of presenting it as current. If the source resumes, new prices appear automatically.
 - **Chrome runs with a normal window.** Investing.com answers 403 to headless Chrome, so on the server it runs under a virtual screen (`xvfb`).
+- **Each material gets a new browser.** In a shared one, the second page never got past the site's "Just a moment..." check on GitHub's servers.
 - **A failed fetch does not break the page.** Each material is retried three times. If it still fails, the last good price stays, marked as such, and the workflow run is reported as failed.
 - GitHub may start scheduled runs some minutes late.
 
