@@ -86,6 +86,8 @@ def _summary(sheet, data, text):
     sheet["A1"], sheet["A2"] = text["title"], text["subtitle"]
     sheet["A1"].font = Font(bold=True, size=16, color=RED)
     sheet["A2"].font = Font(color="666462")
+    sheet.row_dimensions[1].height = 28
+    sheet["A1"].alignment = Alignment(vertical="center")
 
     materials = data["materials"]
     sheet.append([])
@@ -123,11 +125,11 @@ def _summary(sheet, data, text):
             if name == "source" and cell.column > 1:
                 cell.hyperlink, cell.value = cell.value, "investing.com"
                 cell.font = Font(underline="single", color="0563C1")
-        sheet.row_dimensions[row].height = {"price": 26, "status": 34}.get(name, 20)
+        sheet.row_dimensions[row].height = {"price": 26, "status": 42}.get(name, 20)
     sheet.column_dimensions["A"].width = 34
     for column in range(2, len(materials) + 2):
-        sheet.column_dimensions[get_column_letter(column)].width = 30
-    sheet.freeze_panes = "B5"
+        sheet.column_dimensions[get_column_letter(column)].width = 32
+    sheet.freeze_panes = "A5"
 
 
 def _history(sheet, material, text):
