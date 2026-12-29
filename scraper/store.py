@@ -21,11 +21,13 @@ def save(path, data):
 def record_success(data, key, info, quote, now):
     old = data["materials"].get(key, {})
     history = {row["date"]: row for row in old.get("history", [])}
-    history.update({row["date"]: row for row in quote["history"]})
+    published = {row["date"]: row for row in quote["history"]}
+    history.update(published)
 
-    # The quote covers its own trading day until the site publishes the daily row.
+    # Until the site publishes the daily row, the quote stands in for its own trading day
+    # and is replaced on every fetch, because the price still moves.
     day = quote["market_time"][:10]
-    if day not in history and None not in (quote["open"], quote["high"], quote["low"]):
+    if day not in published and None not in (quote["open"], quote["high"], quote["low"]):
         history[day] = {
             "date": day,
             "open": quote["open"],

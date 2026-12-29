@@ -45,6 +45,13 @@ def test_repeated_fetches_do_not_duplicate_days():
     assert len(data["fetch_log"]) == 2
 
 
+def test_unpublished_day_follows_the_latest_price():
+    data = empty()
+    for last in (2602.9, 2610):
+        store.record_success(data, "aluminium", INFO, parse(page(last=last)), NOW)
+    assert data["materials"]["aluminium"]["history"][-1]["close"] == 2610
+
+
 def test_failure_keeps_last_good_price():
     data = empty()
     store.record_success(data, "aluminium", INFO, parse(page()), NOW)

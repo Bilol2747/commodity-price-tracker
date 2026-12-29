@@ -110,6 +110,10 @@ th, td { height: 40px; padding: 0 24px; text-align: right; white-space: nowrap; 
 th:first-child { text-align: left; } tbody th { font-weight: 400; } .strong { font-weight: 600; }
 tbody tr:last-child > * { border-bottom: 0; } tbody tr:hover { background: var(--page); }
 thead th { position: sticky; top: 0; background: var(--surface); box-shadow: inset 0 -1px var(--rule); color: var(--muted); font-size: .875rem; font-weight: 500; }
+.guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 40px; margin-top: 18px; }
+.guide dt { color: var(--ink); font-size: 1rem; font-weight: 600; }
+.guide dd { margin-top: 2px; color: var(--muted); font-size: .9375rem; }
+
 /* Page buttons hang from the table's bottom edge, like sheet tabs. */
 .pager { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin: 0 -24px -20px; padding: 0 24px 14px; border-top: 1px solid var(--rule-strong); }
 .pager p { padding-top: 10px; }
@@ -155,6 +159,8 @@ footer { margin-top: 48px; border-top: 1px solid var(--rule); color: var(--muted
   .price { font-size: 2.125rem; }
   .download { width: 100%; }
   .logo { width: 84px; } .brand h1 { display: none; }
+  .guide { grid-template-columns: 1fr; }
+  .tabs svg { display: none; }
   .table-scroll { overflow-x: auto; margin-inline: -18px; }
   .pager { margin: 0 -18px -16px; padding-inline: 18px; }
   .tabs a { padding: 0 6px; gap: 8px; font-size: .9375rem; white-space: nowrap; }

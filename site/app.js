@@ -3,7 +3,7 @@
 const DAY = 86400000;
 const STALE_DAYS = 7;
 const RANGES = { d7: 7, d30: 30, all: Infinity };
-const VIEWS = ["overview", "daily"];
+const VIEWS = ["overview", "daily", "guide"];
 const $ = (id) => document.getElementById(id);
 const state = { data: null, language: initialLanguage(), material: "aluminium", range: "all", view: currentView(), page: 0 };
 
@@ -103,7 +103,9 @@ function render() {
   const fetched = Object.values(materials).map((m) => m.fetched_at).filter(Boolean).sort();
   $("last-fetch").textContent = fetched.length ? tashkent(fetched.at(-1)).full : "–";
   for (const view of VIEWS) $(`${view}-view`).hidden = view !== state.view;
-  if (state.view === "daily") {
+  if (state.view === "guide") {
+    facts($("guide"), t.guideItems);
+  } else if (state.view === "daily") {
     renderTable();
   } else {
     renderCards(materials);
@@ -134,8 +136,8 @@ function card(key, m) {
   button.append(
     el("span", { className: "price" }, number(m.last), el("span", { className: "unit" }, unit(m))),
     el("span", { className: "day-change" },
-      el("span", { className: direction(m.change) }, `${arrow(m.change)}${signed(m.change)} (${signed(m.change_pct)}%)`), " ",
-      el("span", { className: "muted" }, t.vsPrevious)),
+      el("span", { className: isStale(m) ? "flat" : direction(m.change) }, `${arrow(m.change)}${signed(m.change)} (${signed(m.change_pct)}%)`), " ",
+      el("span", { className: "muted" }, isStale(m) ? t.onThatDay : t.vsPrevious)),
     el("span", { className: "card-foot" },
       week == null ? null : trend(t.in7, week), month == null ? null : trend(t.in30, month),
       isStale(m) ? el("span", { className: "tag" }, t.staleTag(tashkent(m.market_time).day)) : null));

@@ -16,6 +16,7 @@ Test task prepared for AKFA. This is not an official AKFA website; the logo belo
 - **Download as Excel**: summary, daily prices per material with a chart, and a log of every fetch.
 - **Overview**: click a material to see its chart and the change, high, low and average for the chosen period.
 - **Daily prices**: the full table for each material.
+- **Guide**: what every figure means and where it comes from.
 - Uzbek, Russian and English, for both the page and the Excel file. Light and dark themes, works on phones.
 
 ## How it works

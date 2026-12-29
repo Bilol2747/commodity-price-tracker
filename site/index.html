@@ -24,6 +24,7 @@
     <nav class="tabs" id="tabs" data-t-label="sections">
       <a href="#overview"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 3v14h14M6 12.5l3.5-4 3 2.5L17 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="overview"></span></a>
       <a href="#daily"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 4h14v12H3zM3 8h14M3 12h14M8 8v8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="daily"></span></a>
+      <a href="#guide"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 17.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM10 9.2v4.3M10 6.4v.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span data-t="guide"></span></a>
     </nav>
     <div class="controls">
       <div class="segmented" id="languages" role="group" data-t-label="language">
@@ -102,6 +103,11 @@
       <p class="muted" id="page-info"></p>
       <div class="sheets" id="pages" role="group" data-t-label="pages"></div>
     </div>
+  </section>
+
+  <section class="detail" id="guide-view" hidden>
+    <h2 data-t="guideTitle"></h2>
+    <dl class="guide" id="guide"></dl>
   </section>
   </div>
 </main>
