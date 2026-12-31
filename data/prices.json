@@ -1,19 +1,19 @@
 {
- "last_run": "2026-12-31T16:47:29+00:00",
+ "last_run": "2026-12-31T17:47:23+00:00",
  "materials": {
   "aluminium": {
    "symbol": "MAL3",
    "unit": "t",
    "source_url": "https://www.investing.com/commodities/aluminum",
-   "last": 2489.45,
-   "change": -14.35,
-   "change_pct": -0.57,
+   "last": 2489.4,
+   "change": -14.4,
+   "change_pct": -0.58,
    "previous_close": 2503.8,
    "open": 2572.6,
    "high": 2572.9,
    "low": 2480,
    "currency": "USD",
-   "market_time": "2026-12-31T16:47:26.531000+00:00",
+   "market_time": "2026-12-31T17:47:16.997000+00:00",
    "history": [
     {
      "date": "2026-10-29",
@@ -321,10 +321,10 @@
      "open": 2572.6,
      "high": 2572.9,
      "low": 2480,
-     "close": 2489.45
+     "close": 2489.4
     }
    ],
-   "fetched_at": "2026-12-31T16:47:24+00:00",
+   "fetched_at": "2026-12-31T17:47:19+00:00",
    "error": null
   },
   "pvc": {
@@ -349,7 +349,7 @@
      "close": 4809.0
     }
    ],
-   "fetched_at": "2026-12-31T16:47:29+00:00",
+   "fetched_at": "2026-12-31T17:47:23+00:00",
    "error": null
   }
  },
@@ -1644,6 +1644,22 @@
   },
   {
    "fetched_at": "2026-12-31T16:47:29+00:00",
+   "material": "pvc",
+   "price": 4809.0,
+   "currency": "CNY",
+   "market_time": "2025-03-07T05:00:00+00:00",
+   "status": "ok"
+  },
+  {
+   "fetched_at": "2026-12-31T17:47:19+00:00",
+   "material": "aluminium",
+   "price": 2489.4,
+   "currency": "USD",
+   "market_time": "2026-12-31T17:47:16.997000+00:00",
+   "status": "ok"
+  },
+  {
+   "fetched_at": "2026-12-31T17:47:23+00:00",
    "material": "pvc",
    "price": 4809.0,
    "currency": "CNY",
